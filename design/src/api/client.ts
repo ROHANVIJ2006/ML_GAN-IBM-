@@ -8,10 +8,14 @@ import {
   browserGetExperiment,
   browserGetExperimentReport,
   browserGetExperimentResults,
+  browserGetSettings,
   browserListDatasets,
   browserListExperiments,
+  browserListRuns,
   browserPatchDatasetSchema,
+  browserRunsCsvUrl,
   browserSyntheticCsvUrl,
+  browserUpdateSettings,
   browserUploadDataset,
 } from "./browserDemo";
 import type {
@@ -279,6 +283,9 @@ export const apiClient = {
     page?: number;
     page_size?: number;
   } = {}) => {
+    if (staticDemoActive || isHostedWithoutBackend()) {
+      return browserListRuns(params);
+    }
     const qs = new URLSearchParams();
     Object.entries(params).forEach(([k, v]) => {
       if (v !== undefined && v !== "") qs.set(k, String(v));
@@ -286,15 +293,19 @@ export const apiClient = {
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
     return apiRequest<RunsListResponse>(`/api/runs${suffix}`);
   },
-  runsCsvUrl: () => buildApiUrl("/api/runs.csv"),
+  runsCsvUrl: () =>
+    staticDemoActive || isHostedWithoutBackend() ? browserRunsCsvUrl() : buildApiUrl("/api/runs.csv"),
   compareRuns: (body: CompareRequest) =>
     apiRequest<CompareResponse>("/api/compare", { method: "POST", body }),
   getAttackValidation: () => apiRequest<AttackValidationResponse>("/api/attack-validation"),
   getControllerComparison: () => apiRequest<ControllerComparisonResponse>("/api/controller-comparison"),
   getMethodology: () => apiRequest<MethodologyResponse>("/api/methodology"),
-  getSettings: () => apiRequest<SettingsPayload>("/api/settings"),
+  getSettings: () =>
+    staticDemoActive || isHostedWithoutBackend() ? browserGetSettings() : apiRequest<SettingsPayload>("/api/settings"),
   updateSettings: (body: SettingsPayload) =>
-    apiRequest<SettingsPayload>("/api/settings", { method: "PUT", body }),
+    staticDemoActive || isHostedWithoutBackend()
+      ? browserUpdateSettings(body)
+      : apiRequest<SettingsPayload>("/api/settings", { method: "PUT", body }),
 
   // Phase 2/3 501 check helper
   checkDpExperiments: () => apiRequest<unknown>("/api/dp-experiments", { method: "POST" }),

@@ -16,6 +16,8 @@ import type {
   ExperimentReportResponse,
   ExperimentResultsResponse,
   ExperimentSummary,
+  RunsListResponse,
+  SettingsPayload,
 } from "./types";
 
 interface ParsedDatasetData {
@@ -583,4 +585,68 @@ export function browserCancelExperiment(expId: string): ExperimentCancelResponse
 
 export function browserSyntheticCsvUrl(expId: string): string {
   return syntheticBlobUrls.get(expId) ?? "/demo/synthetic_sample.csv";
+}
+
+let cachedSettings: SettingsPayload | null = null;
+let cachedRuns: RunsListResponse | null = null;
+let cachedRunsCsvUrl: string | null = null;
+
+export async function browserGetSettings(): Promise<SettingsPayload> {
+  if (cachedSettings) return cachedSettings;
+  const res = await fetch("/demo/settings.json");
+  cachedSettings = (await res.json()) as SettingsPayload;
+  return cachedSettings;
+}
+
+export async function browserUpdateSettings(body: SettingsPayload): Promise<SettingsPayload> {
+  cachedSettings = { ...body };
+  return cachedSettings;
+}
+
+export async function browserListRuns(params: {
+  dataset?: string;
+  strategy?: string;
+  stage?: string;
+  generator?: string;
+  seed?: number;
+  page?: number;
+  page_size?: number;
+} = {}): Promise<RunsListResponse> {
+  if (!cachedRuns) {
+    const res = await fetch("/demo/runs_list.json");
+    cachedRuns = (await res.json()) as RunsListResponse;
+  }
+  const filtered = cachedRuns.items.filter((r) => {
+    if (params.dataset && r.dataset !== params.dataset) return false;
+    if (params.strategy && r.strategy !== params.strategy) return false;
+    if (params.stage && r.stage !== params.stage) return false;
+    if (params.generator && r.generator !== params.generator) return false;
+    if (params.seed !== undefined && String(r.seed) !== String(params.seed)) return false;
+    return true;
+  });
+  const page = params.page ?? 1;
+  const pageSize = params.page_size ?? 25;
+  const start = (page - 1) * pageSize;
+  const items = filtered.slice(start, start + pageSize);
+  return {
+    items,
+    total: filtered.length,
+    page,
+    page_size: pageSize,
+    total_pages: Math.max(1, Math.ceil(filtered.length / pageSize)),
+  };
+}
+
+export function browserRunsCsvUrl(): string {
+  if (cachedRunsCsvUrl) return cachedRunsCsvUrl;
+  if (!cachedRuns || cachedRuns.items.length === 0) return "/demo/synthetic_sample.csv";
+  const headers = ["run_id", "dataset", "strategy", "stage", "generator", "seed", "utility", "overall_mia_auc", "rare_mia_auc", "shadow_mia_auc", "validity_raw"];
+  const lines = [
+    headers.join(","),
+    ...cachedRuns.items.map((r) =>
+      [r.run_id, r.dataset, r.strategy, r.stage, r.generator, r.seed, r.utility ?? "", r.overall_mia_auc ?? "", r.rare_mia_auc ?? "", r.shadow_mia_auc ?? "", r.validity_raw ?? ""].join(","),
+    ),
+  ];
+  cachedRunsCsvUrl = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }));
+  return cachedRunsCsvUrl;
 }

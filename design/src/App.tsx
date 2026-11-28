@@ -9,7 +9,7 @@ import {
   formatBytes,
   formatParams,
 } from "./api/adapters";
-import { ApiError, apiClient } from "./api/client";
+import { ApiError, apiClient, isHostedWithoutBackend } from "./api/client";
 import {
   useAttackValidation,
   useCompare,
@@ -1144,6 +1144,10 @@ function Results({
 
   const handlePdfClick = async () => {
     setPdfNotice(null);
+    if (isHostedWithoutBackend()) {
+      window.print();
+      return;
+    }
     try {
       const resp = await fetch(apiClient.reportPdfUrl(activeId));
       if (resp.status === 501) {
@@ -2322,7 +2326,11 @@ function ReportPreview({
             <p>Includes selection and final-test results, attack assumptions and limitations.</p>
             <Button onClick={downloadJson}>Download JSON report</Button>
             <Button
-              onClick={() => window.open(apiClient.reportPdfUrl(report.experiment_id), "_blank")}
+              onClick={() =>
+                isHostedWithoutBackend()
+                  ? window.print()
+                  : window.open(apiClient.reportPdfUrl(report.experiment_id), "_blank")
+              }
               secondary
             >
               Download PDF report
