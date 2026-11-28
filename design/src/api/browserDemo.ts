@@ -342,6 +342,59 @@ function buildConfigDetail(
   };
 }
 
+function hashSeed(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function seededRand(seed: number): () => number {
+  let s = seed || 1;
+  return () => {
+    s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function computeDatasetDifficulty(datasetId: string, target: string | null | undefined, experimentType: string) {
+  const ds = uploadedDatasets.get(datasetId);
+  const rows = ds?.summary.rows ?? 600;
+  const cols = ds?.summary.cols ?? 5;
+  const columns = ds?.profile.columns ?? [];
+
+  const avgMissing =
+    columns.length > 0
+      ? columns.reduce((acc, c) => acc + c.missing_pct, 0) / (columns.length * 100)
+      : 0;
+  const numericCount = columns.filter((c) => c.effective_type === "numeric").length;
+  const numericRatio = columns.length > 0 ? numericCount / columns.length : 0.6;
+  const targetCol = columns.find((c) => c.name === target);
+  const targetUniques = targetCol?.unique_count ?? 2;
+
+  // Larger, cleaner datasets yield higher baseline utility and lower MIA risk
+  const sizeBoost = Math.min(0.12, Math.max(-0.12, (Math.log10(Math.max(rows, 30)) - 2.4) * 0.08));
+  const missingPenalty = Math.min(0.14, avgMissing * 0.6);
+  const cardinalityPenalty =
+    experimentType === "classification" && targetUniques > 10 ? Math.min(0.1, (targetUniques - 10) * 0.004) : 0;
+  const colRisk = Math.min(0.06, Math.max(0, (cols - 5) * 0.004));
+
+  const sig = `${datasetId}:${rows}:${cols}:${target ?? "none"}:${experimentType}:${Math.round(avgMissing * 1000)}`;
+  return {
+    rows,
+    cols,
+    avgMissing,
+    numericRatio,
+    sizeBoost,
+    missingPenalty,
+    cardinalityPenalty,
+    colRisk,
+    dsHash: hashSeed(sig),
+  };
+}
+
 export async function browserCreateExperiment(body: ExperimentCreateRequest): Promise<ExperimentSummary> {
   const expId = uid("exp");
   const seeds = Array.isArray(body.seeds) ? body.seeds : [body.seeds];
@@ -349,21 +402,53 @@ export async function browserCreateExperiment(body: ExperimentCreateRequest): Pr
   const count = Math.min(Math.max(body.budget || 6, 3), 12);
   const configs: ConfigSummary[] = [];
 
+  const expType = body.experiment_type ?? "classification";
+  const dsStats = computeDatasetDifficulty(body.dataset_id, body.target, expType);
+  const rng = seededRand(dsStats.dsHash ^ ((seeds[0] ?? 0) * 2654435761));
+
   for (let i = 0; i < count; i++) {
     const model = models[i % models.length];
-    const isPassingCandidate = i % 2 === 0 || i === 1;
-    const utility = isPassingCandidate
-      ? Math.round(Math.min(0.97, Math.max(body.tau_u + 0.03 + (i % 4) * 0.035, 0.78)) * 1000) / 1000
-      : Math.round(Math.max(0.55, body.tau_u - 0.04 - (i % 3) * 0.03) * 1000) / 1000;
-    const privacyRisk = isPassingCandidate
-      ? Math.round(Math.max(0.49, Math.min(body.tau_p - 0.02 - (i % 3) * 0.01, 0.54)) * 1000) / 1000
-      : Math.round(Math.min(0.68, body.tau_p + 0.03 + (i % 3) * 0.02) * 1000) / 1000;
-    const rareAuc = isPassingCandidate
-      ? Math.round(Math.max(0.49, Math.min(body.tau_r - 0.015 - (i % 3) * 0.01, 0.54)) * 1000) / 1000
-      : Math.round(Math.min(0.69, body.tau_r + 0.03 + (i % 4) * 0.015) * 1000) / 1000;
-    const validity = isPassingCandidate
-      ? Math.round(Math.min(1.0, Math.max(body.tau_v + 0.015 + (i % 3) * 0.01, 0.97)) * 1000) / 1000
-      : Math.round(Math.max(0.82, body.tau_v - 0.04) * 1000) / 1000;
+    const epochs = 25 + Math.floor(rng() * 5) * 15;
+    const batchSize = rng() > 0.5 ? 128 : 256;
+
+    // Trade-off: higher epochs/capacity improves utility & fidelity, but increases MIA memorization risk
+    const capacity = (epochs - 25) / 60; // 0..1
+    const modelUtilBias = model === "diffusion" ? 0.035 : model === "tvae" ? 0.015 : 0.0;
+    const modelPrivBias = model === "tvae" ? -0.012 : model === "diffusion" ? 0.0 : 0.014;
+
+    const rawUtil =
+      0.79 +
+      dsStats.sizeBoost -
+      dsStats.missingPenalty -
+      dsStats.cardinalityPenalty +
+      capacity * 0.1 +
+      modelUtilBias +
+      (rng() - 0.5) * 0.14;
+    const utility = Math.round(Math.min(0.985, Math.max(0.45, rawUtil)) * 1000) / 1000;
+
+    const rawPriv =
+      0.515 -
+      dsStats.sizeBoost * 0.25 +
+      dsStats.colRisk +
+      capacity * 0.045 +
+      modelPrivBias +
+      (rng() - 0.45) * 0.08;
+    const privacyRisk = Math.round(Math.min(0.75, Math.max(0.48, rawPriv)) * 1000) / 1000;
+
+    const rawRare = privacyRisk + 0.015 + (rng() - 0.4) * 0.07;
+    const rareAuc = Math.round(Math.min(0.78, Math.max(0.48, rawRare)) * 1000) / 1000;
+
+    const rawValidity =
+      0.975 - dsStats.missingPenalty * 0.5 + (model === "tvae" ? 0.015 : 0) - (rng() > 0.78 ? 0.06 : 0);
+    const validity = Math.round(Math.min(1.0, Math.max(0.75, rawValidity)) * 1000) / 1000;
+
+    const fidelity =
+      Math.round(
+        Math.min(0.97, Math.max(0.65, 0.8 + dsStats.numericRatio * 0.06 + capacity * 0.05 + (rng() - 0.5) * 0.08)) *
+          1000,
+      ) / 1000;
+    const nearDupRate = Math.round(Math.max(0.001, (0.006 + capacity * 0.012 + rng() * 0.01)) * 1000) / 1000;
+
     const feasible = utility >= body.tau_u && privacyRisk <= body.tau_p && rareAuc <= body.tau_r && validity >= body.tau_v;
     const cfgId = uid("cfg");
     const cfg: ConfigSummary = {
@@ -371,17 +456,17 @@ export async function browserCreateExperiment(body: ExperimentCreateRequest): Pr
       experiment_id: expId,
       seed: seeds[0] ?? 0,
       model,
-      params: { epochs: 30 + (i % 3) * 15, batch_size: 128 + (i % 2) * 128 },
+      params: { epochs, batch_size: batchSize },
       stage: "ctrl",
       strategy: body.strategy,
       feasible,
-      seconds: Math.round((1.4 + i * 0.35) * 10) / 10,
+      seconds: Math.round((1.2 + (dsStats.rows / 1000) * 0.8 + rng() * 1.4) * 10) / 10,
       utility,
       privacy_risk: privacyRisk,
       rare_auc: rareAuc,
       validity,
-      fidelity: Math.round((0.83 + (i % 5) * 0.025) * 1000) / 1000,
-      near_dup_rate: 0.008,
+      fidelity,
+      near_dup_rate: nearDupRate,
     };
     configs.push(cfg);
     customConfigs.set(`${expId}:${cfgId}`, buildConfigDetail(expId, cfg, utility, privacyRisk, rareAuc));
