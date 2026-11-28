@@ -1,0 +1,9 @@
+{
+  "_example_note": "EXAMPLE DATA - generated from a tiny real run on demo_bank for API docs and MOCK_MODE=1",
+  "status": "ok",
+  "version": "1.0.0",
+  "db_ok": true,
+  "mock_mode": false,
+  "cuda_available": false,
+  "active_experiments": 0
+}

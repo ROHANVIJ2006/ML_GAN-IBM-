@@ -1,0 +1,380 @@
+{
+  "_example_note": "EXAMPLE DATA - generated from a tiny real run on demo_bank for API docs and MOCK_MODE=1",
+  "experiment_id": "65fb6f508ef5",
+  "generated_at": "2026-11-28T10:31:04.484070+00:00",
+  "dataset": {
+    "id": "ef0f168ce1b0",
+    "name": "demo_bank",
+    "rows": 600,
+    "cols": 5,
+    "file_hash": "8830675a5c89420ec3a73a68d72e2a5064b4fc5bb5c8403d39fe666128454fca",
+    "target": "subscribed"
+  },
+  "settings": {
+    "strategy": "adaptive",
+    "tau_u": 0.5,
+    "tau_p": 0.9,
+    "tau_r": 0.9,
+    "tau_v": 0.5,
+    "budget": 2,
+    "seeds": [
+      0
+    ],
+    "device": "cpu",
+    "max_rows": 600
+  },
+  "total_configs": 3,
+  "feasible_configs": 3,
+  "recommended": {
+    "id": "87b411446236",
+    "experiment_id": "65fb6f508ef5",
+    "seed": 0,
+    "model": "tvae",
+    "params": {
+      "epochs": 35,
+      "batch_size": 250
+    },
+    "stage": "ctrl",
+    "strategy": "adaptive",
+    "feasible": true,
+    "seconds": 23.4,
+    "fidelity": {
+      "ks": 0.3041666666666667,
+      "tvd": 0.5277777777777777,
+      "corr_diff": 0.03270930194872582,
+      "fidelity": 0.71178208453561
+    },
+    "utility": {
+      "rf": {
+        "real": {
+          "auc": 0.6546822742474917,
+          "f1": 0.47058823529411764,
+          "recall": 0.46153846153846156,
+          "pr_auc": 0.5311345442802168
+        },
+        "syn": {
+          "auc": 0.5,
+          "f1": 0.0,
+          "pr_auc": 0.0
+        },
+        "auc_ratio_tstr_trtr": 0.7637292464878671
+      },
+      "lr": {
+        "real": {
+          "auc": 0.745819397993311,
+          "f1": 0.5238095238095238,
+          "recall": 0.4230769230769231,
+          "pr_auc": 0.6698057452436634
+        },
+        "syn": {
+          "auc": 0.5,
+          "f1": 0.0,
+          "pr_auc": 0.0
+        },
+        "auc_ratio_tstr_trtr": 0.6704035874439462
+      },
+      "utility": 0.7170664169659067
+    },
+    "mia": {
+      "distance_mia": {
+        "auc": 0.4309642372114079,
+        "auc_ci": [
+          0.3389553730725118,
+          0.5523678386399076
+        ],
+        "advantage": 0.021276595744680882,
+        "tpr_at_1fpr": 0.0,
+        "tpr_at_1fpr_ci": [
+          0.0,
+          0.02672172452407624
+        ]
+      },
+      "density_mia": {
+        "auc": 0.4105930285196922,
+        "auc_ci": [
+          0.31813398986596925,
+          0.5313308189655173
+        ],
+        "advantage": 0.021276595744680882,
+        "tpr_at_1fpr": 0.0,
+        "tpr_at_1fpr_ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "classifier_mia": {
+        "auc": 0.519927536231884,
+        "auc_ci": [
+          0.36408218050065877,
+          0.6963877436281859
+        ],
+        "advantage": 0.18659420289855072,
+        "tpr_at_1fpr": 0.005217391304347826,
+        "tpr_at_1fpr_ci": [
+          0.0,
+          0.13347500000000004
+        ]
+      }
+    },
+    "privacy_risk": 0.519927536231884,
+    "shadow_mia": null,
+    "rare_record_groups": {
+      "common": {
+        "n_members": 24,
+        "n_nonmembers": 23,
+        "auc": 0.32608695652173914,
+        "ci": [
+          0.18725576416337286,
+          0.4707692843219161
+        ]
+      },
+      "moderate": {
+        "n_members": 19,
+        "n_nonmembers": 18,
+        "auc": 0.4649122807017544,
+        "ci": [
+          0.2797123015873016,
+          0.6219332298136646
+        ]
+      },
+      "rare": {
+        "n_members": 4,
+        "n_nonmembers": 6,
+        "auc": null,
+        "ci": null
+      }
+    },
+    "rare_auc": 0.5,
+    "validity": {
+      "range_age": 0.0,
+      "nonint_age": 0.0,
+      "range_balance": 0.008333333333333333,
+      "nonint_balance": 1.0,
+      "unseen_cat_job": 0.0,
+      "unseen_cat_education": 0.0,
+      "unseen_cat_subscribed": 0.0,
+      "missing_rate": 0.0,
+      "duplicate_rate": 0.0,
+      "exact_copy_of_real_rate": 0.008403361344537815,
+      "invalid_row_rate": 0.008333333333333333,
+      "validity": 0.9916666666666667
+    },
+    "near_dup_rate": 0.09166666666666666
+  },
+  "final_confirmation": {
+    "id": "bcc9cc033e14",
+    "experiment_id": "65fb6f508ef5",
+    "seed": 0,
+    "model": "tvae",
+    "params": {
+      "epochs": 35,
+      "batch_size": 250
+    },
+    "stage": "final",
+    "strategy": "adaptive",
+    "feasible": true,
+    "seconds": 2.7,
+    "fidelity": {
+      "ks": 0.3041666666666667,
+      "tvd": 0.5277777777777777,
+      "corr_diff": 0.03270930194872582,
+      "fidelity": 0.71178208453561
+    },
+    "utility": {
+      "rf": {
+        "real": {
+          "auc": 0.6935351882160392,
+          "f1": 0.4444444444444444,
+          "recall": 0.38461538461538464,
+          "pr_auc": 0.5732136784880962
+        },
+        "syn": {
+          "auc": 0.5,
+          "f1": 0.0,
+          "pr_auc": 0.0
+        },
+        "auc_ratio_tstr_trtr": 0.7209439528023599
+      },
+      "lr": {
+        "real": {
+          "auc": 0.7806873977086742,
+          "f1": 0.5128205128205128,
+          "recall": 0.38461538461538464,
+          "pr_auc": 0.714517627155477
+        },
+        "syn": {
+          "auc": 0.5,
+          "f1": 0.0,
+          "pr_auc": 0.0
+        },
+        "auc_ratio_tstr_trtr": 0.640461215932914
+      },
+      "utility": 0.680702584367637
+    },
+    "mia": {
+      "distance_mia": {
+        "auc": 0.5655381944444444,
+        "auc_ci": [
+          0.45500219394471264,
+          0.6649065078158923
+        ],
+        "advantage": 0.18750000000000006,
+        "tpr_at_1fpr": 0.020833333333333332,
+        "tpr_at_1fpr_ci": [
+          0.0,
+          0.1579652255639098
+        ]
+      },
+      "density_mia": {
+        "auc": 0.5551215277777777,
+        "auc_ci": [
+          0.444283886050323,
+          0.6513265589306952
+        ],
+        "advantage": 0.14583333333333337,
+        "tpr_at_1fpr": 0.0625,
+        "tpr_at_1fpr_ci": [
+          0.017727272727272737,
+          0.1579652255639098
+        ]
+      },
+      "classifier_mia": {
+        "auc": 0.4913194444444444,
+        "auc_ci": [
+          0.32934507405166813,
+          0.6762258015728978
+        ],
+        "advantage": 0.08333333333333337,
+        "tpr_at_1fpr": 0.01,
+        "tpr_at_1fpr_ci": [
+          0.0,
+          0.12506250000000002
+        ]
+      }
+    },
+    "privacy_risk": 0.5655381944444444,
+    "shadow_mia": {
+      "auc": 0.5049913194444444,
+      "auc_ci": [
+        0.3823413256606991,
+        0.6162771739130435
+      ],
+      "advantage": 0.06250000000000006,
+      "tpr_at_1fpr": 0.0,
+      "tpr_at_1fpr_ci": [
+        0.0,
+        0.12927188679245286
+      ]
+    },
+    "rare_record_groups": {
+      "common": {
+        "n_members": 24,
+        "n_nonmembers": 24,
+        "auc": 0.5677083333333333,
+        "ci": [
+          0.3942604861590369,
+          0.7379703557312254
+        ]
+      },
+      "moderate": {
+        "n_members": 20,
+        "n_nonmembers": 18,
+        "auc": 0.6333333333333333,
+        "ci": [
+          0.444375,
+          0.8040861742424242
+        ]
+      },
+      "rare": {
+        "n_members": 4,
+        "n_nonmembers": 6,
+        "auc": null,
+        "ci": null
+      }
+    },
+    "rare_auc": 0.5,
+    "validity": {
+      "range_age": 0.0,
+      "nonint_age": 0.0,
+      "range_balance": 0.008333333333333333,
+      "nonint_balance": 1.0,
+      "unseen_cat_job": 0.0,
+      "unseen_cat_education": 0.0,
+      "unseen_cat_subscribed": 0.0,
+      "missing_rate": 0.0,
+      "duplicate_rate": 0.0,
+      "exact_copy_of_real_rate": 0.008403361344537815,
+      "invalid_row_rate": 0.008333333333333333,
+      "validity": 0.9916666666666667
+    },
+    "near_dup_rate": 0.09166666666666666
+  },
+  "configs": [
+    {
+      "id": "87b411446236",
+      "experiment_id": "65fb6f508ef5",
+      "seed": 0,
+      "model": "tvae",
+      "params": {
+        "epochs": 35,
+        "batch_size": 250
+      },
+      "stage": "ctrl",
+      "strategy": "adaptive",
+      "feasible": true,
+      "seconds": 23.4,
+      "utility": 0.7170664169659067,
+      "privacy_risk": 0.519927536231884,
+      "rare_auc": 0.5,
+      "validity": 0.9916666666666667,
+      "fidelity": 0.71178208453561,
+      "near_dup_rate": 0.09166666666666666
+    },
+    {
+      "id": "b93efda7a073",
+      "experiment_id": "65fb6f508ef5",
+      "seed": 0,
+      "model": "tvae",
+      "params": {
+        "epochs": 50,
+        "batch_size": 500
+      },
+      "stage": "ctrl",
+      "strategy": "adaptive",
+      "feasible": true,
+      "seconds": 6.3,
+      "utility": 0.7170664169659067,
+      "privacy_risk": 0.4601449275362319,
+      "rare_auc": 0.5,
+      "validity": 0.9916666666666667,
+      "fidelity": 0.7259081621762673,
+      "near_dup_rate": 0.09166666666666666
+    },
+    {
+      "id": "bcc9cc033e14",
+      "experiment_id": "65fb6f508ef5",
+      "seed": 0,
+      "model": "tvae",
+      "params": {
+        "epochs": 35,
+        "batch_size": 250
+      },
+      "stage": "final",
+      "strategy": "adaptive",
+      "feasible": true,
+      "seconds": 2.7,
+      "utility": 0.680702584367637,
+      "privacy_risk": 0.5655381944444444,
+      "rare_auc": 0.5,
+      "validity": 0.9916666666666667,
+      "fidelity": 0.71178208453561,
+      "near_dup_rate": 0.09166666666666666
+    }
+  ],
+  "limitations": [
+    "An empirical MIA AUC near 0.5 does not prove formal privacy or differential privacy.",
+    "Differential privacy accounting is not enabled in this baseline; no epsilon guarantees are claimed.",
+    "Custom Tabular Diffusion Baseline is used unless official TabDDPM comparison is configured.",
+    "Synthetic data evaluation does not substitute for legal or regulatory compliance review."
+  ]
+}

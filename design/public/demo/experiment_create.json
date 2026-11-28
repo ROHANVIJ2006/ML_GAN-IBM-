@@ -1,0 +1,33 @@
+{
+  "_example_note": "EXAMPLE DATA - generated from a tiny real run on demo_bank for API docs and MOCK_MODE=1",
+  "id": "65fb6f508ef5",
+  "dataset_id": "ef0f168ce1b0",
+  "target": "subscribed",
+  "strategy": "adaptive",
+  "status": "queued",
+  "tau_u": 0.5,
+  "tau_p": 0.9,
+  "tau_r": 0.9,
+  "tau_v": 0.5,
+  "budget": 2,
+  "seeds": [
+    0
+  ],
+  "device": "cpu",
+  "max_rows": 600,
+  "progress": {
+    "step": "queued",
+    "step_index": 0,
+    "total_steps": 5,
+    "completed_configs": 0,
+    "total_configs": 0,
+    "eta_seconds": null,
+    "message": "Experiment queued"
+  },
+  "recommended_config_id": null,
+  "final_config_id": null,
+  "error_message": null,
+  "created_at": "2026-11-28T10:30:29.547694",
+  "started_at": null,
+  "completed_at": null
+}

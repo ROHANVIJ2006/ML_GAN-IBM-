@@ -1,0 +1,6 @@
+{
+  "_example_note": "EXAMPLE DATA - generated from a tiny real run on demo_bank for API docs and MOCK_MODE=1",
+  "id": "65fb6f508ef5",
+  "status": "cancelling",
+  "message": "Cancellation requested."
+}

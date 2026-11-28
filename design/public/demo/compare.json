@@ -1,0 +1,85 @@
+{
+  "_example_note": "EXAMPLE DATA - generated from a tiny real run on demo_bank for API docs and MOCK_MODE=1",
+  "items": [
+    {
+      "id": "87b411446236",
+      "source": "config",
+      "experiment_id": "65fb6f508ef5",
+      "generator": "tvae",
+      "strategy": "adaptive",
+      "stage": "ctrl",
+      "seed": 0,
+      "params": {
+        "epochs": 35,
+        "batch_size": 250
+      },
+      "utility": 0.7170664169659067,
+      "overall_mia_auc": 0.519927536231884,
+      "rare_mia_auc": 0.5,
+      "shadow_mia_auc": null,
+      "validity_raw": 0.9916666666666667,
+      "near_dup_rate": 0.09166666666666666,
+      "fidelity": 0.71178208453561,
+      "seconds": 23.4
+    },
+    {
+      "id": "b93efda7a073",
+      "source": "config",
+      "experiment_id": "65fb6f508ef5",
+      "generator": "tvae",
+      "strategy": "adaptive",
+      "stage": "ctrl",
+      "seed": 0,
+      "params": {
+        "epochs": 50,
+        "batch_size": 500
+      },
+      "utility": 0.7170664169659067,
+      "overall_mia_auc": 0.4601449275362319,
+      "rare_mia_auc": 0.5,
+      "shadow_mia_auc": null,
+      "validity_raw": 0.9916666666666667,
+      "near_dup_rate": 0.09166666666666666,
+      "fidelity": 0.7259081621762673,
+      "seconds": 6.3
+    }
+  ],
+  "winners": {
+    "utility": [
+      "87b411446236",
+      "b93efda7a073"
+    ],
+    "overall_mia_auc": [
+      "b93efda7a073"
+    ],
+    "rare_mia_auc": [
+      "87b411446236",
+      "b93efda7a073"
+    ],
+    "shadow_mia_auc": [],
+    "validity_raw": [
+      "87b411446236",
+      "b93efda7a073"
+    ],
+    "near_dup_rate": [
+      "87b411446236",
+      "b93efda7a073"
+    ],
+    "fidelity": [
+      "b93efda7a073"
+    ],
+    "seconds": [
+      "b93efda7a073"
+    ]
+  },
+  "directions": {
+    "utility": "higher",
+    "overall_mia_auc": "lower",
+    "rare_mia_auc": "lower",
+    "shadow_mia_auc": "lower",
+    "validity_raw": "higher",
+    "near_dup_rate": "lower",
+    "fidelity": "higher",
+    "seconds": "lower"
+  }
+}

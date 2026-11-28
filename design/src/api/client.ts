@@ -25,6 +25,52 @@ import type {
 const DEFAULT_BASE_URL = "http://localhost:8000";
 const DEFAULT_TIMEOUT_MS = 30_000;
 
+let staticDemoActive = false;
+
+export function isHostedWithoutBackend(): boolean {
+  if (import.meta.env?.VITE_DEMO_MODE === "true") return true;
+  if (typeof window === "undefined") return false;
+  const host = window.location.hostname;
+  const isLocal = host === "localhost" || host === "127.0.0.1";
+  const configured = import.meta.env?.VITE_API_BASE_URL as string | undefined;
+  return !isLocal && (!configured || configured.trim().length === 0);
+}
+
+function getStaticDemoPath(path: string, method = "GET"): string | null {
+  const clean = path.split("?")[0];
+  if (method === "POST" && clean === "/api/compare") return "/demo/compare.json";
+  if (method !== "GET") return null;
+  if (clean === "/api/health") return "/demo/health.json";
+  if (clean === "/api/datasets") return "/demo/datasets_list.json";
+  if (/^\/api\/datasets\/[^/]+\/profile$/.test(clean)) return "/demo/dataset_profile.json";
+  if (clean === "/api/experiments") return "/demo/experiments_list.json";
+  if (/^\/api\/experiments\/[^/]+$/.test(clean)) return "/demo/experiment_detail.json";
+  if (/^\/api\/experiments\/[^/]+\/results$/.test(clean)) return "/demo/experiment_results.json";
+  if (/^\/api\/experiments\/[^/]+\/configs\/[^/]+$/.test(clean)) return "/demo/config_detail.json";
+  if (/^\/api\/experiments\/[^/]+\/report\.json$/.test(clean)) return "/demo/experiment_report.json";
+  if (clean === "/api/runs") return "/demo/runs_list.json";
+  if (clean === "/api/attack-validation") return "/demo/attack_validation.json";
+  if (clean === "/api/controller-comparison") return "/demo/controller_comparison.json";
+  if (clean === "/api/methodology") return "/demo/methodology.json";
+  if (clean === "/api/settings") return "/demo/settings.json";
+  return null;
+}
+
+async function fetchStaticDemo<T>(path: string, method = "GET"): Promise<T> {
+  const demoPath = getStaticDemoPath(path, method);
+  if (!demoPath) {
+    throw new ApiError(
+      503,
+      "Static demo mode (no backend connected): viewing pre-computed results. Run the local Python backend to upload new CSVs or train models.",
+    );
+  }
+  const res = await fetch(demoPath);
+  if (!res.ok) {
+    throw new ApiError(res.status, `Failed to load static demo data (${demoPath})`);
+  }
+  return (await res.json()) as T;
+}
+
 export class ApiError extends Error {
   readonly status: number;
   readonly detail: string;
@@ -75,6 +121,13 @@ async function parseErrorDetail(response: Response): Promise<string> {
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { body, timeoutMs = DEFAULT_TIMEOUT_MS, headers, ...rest } = options;
+  const method = (rest.method ?? "GET").toUpperCase();
+
+  if (staticDemoActive || isHostedWithoutBackend()) {
+    staticDemoActive = true;
+    return fetchStaticDemo<T>(path, method);
+  }
+
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
 
@@ -103,6 +156,10 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     return (await response.json()) as T;
   } catch (err) {
     if (err instanceof ApiError) throw err;
+    if (typeof window !== "undefined" && !["localhost", "127.0.0.1"].includes(window.location.hostname)) {
+      staticDemoActive = true;
+      return fetchStaticDemo<T>(path, method);
+    }
     if (err instanceof DOMException && err.name === "AbortError") {
       throw new ApiError(408, `Request timed out after ${Math.round(timeoutMs / 1000)}s`);
     }
@@ -161,7 +218,10 @@ export const apiClient = {
     ),
   getExperimentReport: (expId: string) =>
     apiRequest<ExperimentReportResponse>(`/api/experiments/${encodeURIComponent(expId)}/report.json`),
-  syntheticCsvUrl: (expId: string) => buildApiUrl(`/api/experiments/${encodeURIComponent(expId)}/synthetic.csv`),
+  syntheticCsvUrl: (expId: string) =>
+    staticDemoActive || isHostedWithoutBackend()
+      ? "/demo/synthetic_sample.csv"
+      : buildApiUrl(`/api/experiments/${encodeURIComponent(expId)}/synthetic.csv`),
   reportPdfUrl: (expId: string) => buildApiUrl(`/api/experiments/${encodeURIComponent(expId)}/report.pdf`),
 
   // Runs, Comparison, Validation & Reference

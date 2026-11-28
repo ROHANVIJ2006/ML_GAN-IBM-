@@ -1,0 +1,112 @@
+{
+  "_example_note": "EXAMPLE DATA - generated from a tiny real run on demo_bank for API docs and MOCK_MODE=1",
+  "items": [
+    {
+      "run_id": "a1867e96",
+      "dataset": "demo",
+      "strategy": "diag",
+      "stage": "ctrl",
+      "generator": "diffusion",
+      "seed": 0,
+      "params": {
+        "epochs": 10
+      },
+      "utility": 0.866558346955622,
+      "overall_mia_auc": 0.5277218536090054,
+      "rare_mia_auc": 0.5721739130434782,
+      "shadow_mia_auc": null,
+      "validity_raw": 0.7966666666666666,
+      "near_dup_rate": 0.005,
+      "fidelity": 0.89956070390356,
+      "seconds": 3.3,
+      "privacy_budget": null
+    },
+    {
+      "run_id": "e6e2252e",
+      "dataset": "demo",
+      "strategy": "diag",
+      "stage": "ctrl",
+      "generator": "diffusion",
+      "seed": 0,
+      "params": {
+        "epochs": 60
+      },
+      "utility": 0.9561334159374939,
+      "overall_mia_auc": 0.5044291941667688,
+      "rare_mia_auc": 0.41565217391304354,
+      "shadow_mia_auc": null,
+      "validity_raw": 0.8083333333333333,
+      "near_dup_rate": 0.008333333333333333,
+      "fidelity": 0.9240608353241209,
+      "seconds": 2.6,
+      "privacy_budget": null
+    },
+    {
+      "run_id": "37ed5911",
+      "dataset": "demo",
+      "strategy": "fixed",
+      "stage": "ctrl",
+      "generator": "ctgan",
+      "seed": 0,
+      "params": {
+        "epochs": 30,
+        "batch_size": 500
+      },
+      "utility": 0.5677270324538624,
+      "overall_mia_auc": 0.5256735701405788,
+      "rare_mia_auc": 0.5078260869565218,
+      "shadow_mia_auc": null,
+      "validity_raw": 0.7816666666666667,
+      "near_dup_rate": 0.0,
+      "fidelity": 0.8500733247357071,
+      "seconds": 2.9,
+      "privacy_budget": null
+    },
+    {
+      "run_id": "2f715522",
+      "dataset": "demo",
+      "strategy": "fixed",
+      "stage": "ctrl",
+      "generator": "tvae",
+      "seed": 0,
+      "params": {
+        "epochs": 30,
+        "batch_size": 500
+      },
+      "utility": 0.6924122777019799,
+      "overall_mia_auc": 0.4782129164405385,
+      "rare_mia_auc": 0.52,
+      "shadow_mia_auc": null,
+      "validity_raw": 0.9933333333333333,
+      "near_dup_rate": 0.018333333333333333,
+      "fidelity": 0.6954517431723055,
+      "seconds": 2.2,
+      "privacy_budget": null
+    },
+    {
+      "run_id": "7e3f5e79",
+      "dataset": "demo",
+      "strategy": "fixed",
+      "stage": "ctrl",
+      "generator": "diffusion",
+      "seed": 0,
+      "params": {
+        "epochs": 30,
+        "hidden": 128
+      },
+      "utility": 0.9170869309677635,
+      "overall_mia_auc": 0.5278969205721188,
+      "rare_mia_auc": 0.4504347826086956,
+      "shadow_mia_auc": null,
+      "validity_raw": 0.8116666666666666,
+      "near_dup_rate": 0.005,
+      "fidelity": 0.9230042429669061,
+      "seconds": 2.1,
+      "privacy_budget": null
+    }
+  ],
+  "total": 93,
+  "page": 1,
+  "page_size": 5,
+  "total_pages": 19
+}

@@ -1,0 +1,12 @@
+{
+  "_example_note": "EXAMPLE DATA - generated from a tiny real run on demo_bank for API docs and MOCK_MODE=1",
+  "tau_u": 0.9,
+  "tau_p": 0.55,
+  "tau_r": 0.6,
+  "tau_v": 0.7,
+  "seeds": [
+    0
+  ],
+  "budget": 12,
+  "device": "auto"
+}

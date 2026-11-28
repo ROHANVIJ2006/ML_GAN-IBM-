@@ -1,0 +1,9 @@
+{
+  "_example_note": "EXAMPLE DATA - generated from a tiny real run on demo_bank for API docs and MOCK_MODE=1",
+  "dataset_id": "ef0f168ce1b0",
+  "target": "subscribed",
+  "column_types": {
+    "age": "numeric"
+  },
+  "drop_columns": []
+}
