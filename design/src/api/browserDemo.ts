@@ -1,6 +1,8 @@
 import type {
   ColumnProfile,
   ColumnType,
+  CompareRequest,
+  CompareResponse,
   ConfigDetailResponse,
   ConfigSummary,
   DPExperimentCreateRequest,
@@ -16,6 +18,7 @@ import type {
   ExperimentReportResponse,
   ExperimentResultsResponse,
   ExperimentSummary,
+  RunRecord,
   RunsListResponse,
   SettingsPayload,
 } from "./types";
@@ -234,6 +237,15 @@ export async function browserPatchDatasetSchema(
     }
     if (body.drop_columns) {
       uploaded.profile.dropped_columns = body.drop_columns;
+      for (const col of uploaded.profile.columns) {
+        col.dropped = body.drop_columns.includes(col.name);
+      }
+    }
+    if (body.column_types) {
+      for (const col of uploaded.profile.columns) {
+        const nextType = body.column_types[col.name];
+        if (nextType) col.effective_type = nextType;
+      }
     }
   }
   return {
@@ -559,10 +571,17 @@ export async function browserCreateDpExperiment(body: DPExperimentCreateRequest)
   const expId = uid("dpexp");
   const seeds = Array.isArray(body.seeds) ? body.seeds : [body.seeds];
   const sigmas = body.noise_multipliers.length > 0 ? body.noise_multipliers : [0.8, 1.2, 2.0];
+  const expType = body.experiment_type ?? "classification";
+  const dsStats = computeDatasetDifficulty(body.dataset_id, body.target, expType);
+  const rng = seededRand(dsStats.dsHash ^ 0x9e3779b9);
+
   const configs: ConfigSummary[] = sigmas.map((sigma, idx) => {
-    const epsilon = Math.round((8.5 / Math.max(sigma, 0.3)) * 100) / 100;
-    const utility = Math.round(Math.max(0.55, 0.86 - sigma * 0.08) * 1000) / 1000;
-    const privacyRisk = Math.round(Math.max(0.5, 0.56 - sigma * 0.02) * 1000) / 1000;
+    const epsilon = Math.round(((7.5 + dsStats.cols * 0.25) / Math.max(sigma, 0.3)) * 100) / 100;
+    const rawUtil = 0.84 + dsStats.sizeBoost - dsStats.missingPenalty - sigma * 0.075 + (rng() - 0.5) * 0.03;
+    const utility = Math.round(Math.min(0.97, Math.max(0.45, rawUtil)) * 1000) / 1000;
+    const rawPriv = 0.55 - dsStats.sizeBoost * 0.2 - sigma * 0.022 + (rng() - 0.5) * 0.02;
+    const privacyRisk = Math.round(Math.min(0.7, Math.max(0.49, rawPriv)) * 1000) / 1000;
+    const rareAuc = Math.round(Math.min(0.72, Math.max(0.49, privacyRisk + 0.012)) * 1000) / 1000;
     const cfgId = uid("dpcfg");
     const cfg: ConfigSummary = {
       id: cfgId,
@@ -573,12 +592,12 @@ export async function browserCreateDpExperiment(body: DPExperimentCreateRequest)
       stage: "ctrl",
       strategy: "dp_sgd",
       feasible: utility >= body.tau_u && privacyRisk <= body.tau_p,
-      seconds: 2.1 + idx * 0.4,
+      seconds: Math.round((1.8 + (dsStats.rows / 1000) * 0.9 + idx * 0.4) * 10) / 10,
       utility,
       privacy_risk: privacyRisk,
-      rare_auc: privacyRisk + 0.01,
-      validity: 0.98,
-      fidelity: 0.84,
+      rare_auc: rareAuc,
+      validity: Math.round(Math.max(0.85, 0.985 - dsStats.missingPenalty * 0.4) * 1000) / 1000,
+      fidelity: Math.round(Math.max(0.68, 0.85 - sigma * 0.03) * 1000) / 1000,
       near_dup_rate: 0.004,
       privacy_budget: {
         epsilon,
@@ -590,18 +609,18 @@ export async function browserCreateDpExperiment(body: DPExperimentCreateRequest)
         optimal_alpha: 8,
       },
     };
-    customConfigs.set(`${expId}:${cfgId}`, buildConfigDetail(expId, cfg, utility, privacyRisk, privacyRisk + 0.01));
+    customConfigs.set(`${expId}:${cfgId}`, buildConfigDetail(expId, cfg, utility, privacyRisk, rareAuc));
     return cfg;
   });
 
-  const winner = configs[0];
+  const winner = configs.filter((c) => c.feasible).sort((a, b) => b.utility - a.utility)[0] ?? configs[0];
   const recommendedDetail = customConfigs.get(`${expId}:${winner.id}`)!;
   const now = new Date().toISOString();
   const summary: ExperimentSummary = {
     id: expId,
     dataset_id: body.dataset_id,
     target: body.target ?? "None",
-    experiment_type: body.experiment_type ?? "classification",
+    experiment_type: expType,
     strategy: "dp_sgd",
     status: "done",
     tau_u: body.tau_u,
@@ -629,6 +648,7 @@ export async function browserCreateDpExperiment(body: DPExperimentCreateRequest)
     completed_at: now,
   };
 
+  const ds = uploadedDatasets.get(body.dataset_id)?.summary;
   customExperiments.set(expId, summary);
   customResults.set(expId, {
     experiment_id: expId,
@@ -636,6 +656,38 @@ export async function browserCreateDpExperiment(body: DPExperimentCreateRequest)
     configs,
     recommended: recommendedDetail,
     final_confirmation: recommendedDetail,
+  });
+  customReports.set(expId, {
+    experiment_id: expId,
+    generated_at: now,
+    dataset: {
+      id: body.dataset_id,
+      name: ds?.name ?? body.dataset_id,
+      rows: ds?.rows ?? null,
+      cols: ds?.cols ?? null,
+      file_hash: ds?.file_hash ?? null,
+      target: body.target ?? "None",
+    },
+    settings: {
+      strategy: "dp_sgd",
+      tau_u: body.tau_u,
+      tau_p: body.tau_p,
+      tau_r: body.tau_r,
+      tau_v: body.tau_v,
+      budget: configs.length,
+      seeds,
+      device: body.device,
+      max_rows: body.max_rows,
+    },
+    total_configs: configs.length,
+    feasible_configs: configs.filter((c) => c.feasible).length,
+    recommended: recommendedDetail,
+    final_confirmation: recommendedDetail,
+    configs,
+    limitations: [
+      "Executed in browser preview mode on Vercel (no Python/PyTorch backend connected).",
+      "For exact RDP privacy accounting and DP-SGD neural training, run the local FastAPI backend on port 8000.",
+    ],
   });
   syntheticBlobUrls.set(expId, generateSyntheticCsvBlob(body.dataset_id, body.max_rows));
   return summary;
@@ -763,6 +815,35 @@ export async function browserUpdateSettings(body: SettingsPayload): Promise<Sett
   return cachedSettings;
 }
 
+function getCustomRunRecords(): RunRecord[] {
+  const out: RunRecord[] = [];
+  for (const [expId, res] of customResults.entries()) {
+    const exp = customExperiments.get(expId);
+    const dsName = exp ? (uploadedDatasets.get(exp.dataset_id)?.summary.name ?? exp.dataset_id) : expId;
+    for (const cfg of res.configs) {
+      out.push({
+        run_id: cfg.id,
+        dataset: dsName,
+        strategy: cfg.strategy,
+        stage: cfg.stage,
+        generator: cfg.model,
+        seed: cfg.seed,
+        params: cfg.params,
+        utility: cfg.utility,
+        overall_mia_auc: cfg.privacy_risk,
+        rare_mia_auc: cfg.rare_auc,
+        shadow_mia_auc: null,
+        validity_raw: cfg.validity,
+        near_dup_rate: cfg.near_dup_rate,
+        fidelity: cfg.fidelity,
+        seconds: cfg.seconds,
+        privacy_budget: cfg.privacy_budget?.epsilon ?? null,
+      });
+    }
+  }
+  return out.reverse();
+}
+
 export async function browserListRuns(params: {
   dataset?: string;
   strategy?: string;
@@ -776,7 +857,8 @@ export async function browserListRuns(params: {
     const res = await fetch("/demo/runs_list.json");
     cachedRuns = (await res.json()) as RunsListResponse;
   }
-  const filtered = cachedRuns.items.filter((r) => {
+  const combined = [...getCustomRunRecords(), ...cachedRuns.items];
+  const filtered = combined.filter((r) => {
     if (params.dataset && r.dataset !== params.dataset) return false;
     if (params.strategy && r.strategy !== params.strategy) return false;
     if (params.stage && r.stage !== params.stage) return false;
@@ -795,6 +877,67 @@ export async function browserListRuns(params: {
     page_size: pageSize,
     total_pages: Math.max(1, Math.ceil(filtered.length / pageSize)),
   };
+}
+
+export async function browserCompareRuns(body: CompareRequest): Promise<CompareResponse> {
+  if (!cachedRuns) {
+    const res = await fetch("/demo/runs_list.json");
+    cachedRuns = (await res.json()) as RunsListResponse;
+  }
+  const allRuns = [...getCustomRunRecords(), ...cachedRuns.items];
+  const matched = body.ids
+    .map((id) => allRuns.find((r) => r.run_id === id))
+    .filter((r): r is RunRecord => Boolean(r));
+
+  if (matched.length === 0) {
+    const res = await fetch("/demo/compare.json");
+    return (await res.json()) as CompareResponse;
+  }
+
+  const items = matched.map((r) => ({
+    id: r.run_id,
+    source: "run",
+    dataset: r.dataset,
+    generator: r.generator,
+    strategy: r.strategy,
+    stage: r.stage,
+    seed: r.seed,
+    params: r.params,
+    utility: r.utility,
+    overall_mia_auc: r.overall_mia_auc,
+    rare_mia_auc: r.rare_mia_auc,
+    shadow_mia_auc: r.shadow_mia_auc,
+    validity_raw: r.validity_raw,
+    near_dup_rate: r.near_dup_rate,
+    fidelity: r.fidelity,
+    seconds: r.seconds,
+  }));
+
+  const directions: Record<string, "higher" | "lower"> = {
+    utility: "higher",
+    overall_mia_auc: "lower",
+    rare_mia_auc: "lower",
+    shadow_mia_auc: "lower",
+    validity_raw: "higher",
+    near_dup_rate: "lower",
+    fidelity: "higher",
+    seconds: "lower",
+  };
+
+  const winners: Record<string, string[]> = {};
+  for (const [metric, dir] of Object.entries(directions)) {
+    const vals = items
+      .map((it) => ({ id: it.id, v: (it as Record<string, unknown>)[metric] }))
+      .filter((x): x is { id: string; v: number } => typeof x.v === "number" && Number.isFinite(x.v));
+    if (vals.length === 0) {
+      winners[metric] = [];
+      continue;
+    }
+    const best = dir === "higher" ? Math.max(...vals.map((x) => x.v)) : Math.min(...vals.map((x) => x.v));
+    winners[metric] = vals.filter((x) => x.v === best).map((x) => x.id);
+  }
+
+  return { items, winners, directions };
 }
 
 export function browserRunsCsvUrl(): string {

@@ -1,5 +1,6 @@
 import {
   browserCancelExperiment,
+  browserCompareRuns,
   browserCreateDpExperiment,
   browserCreateExperiment,
   browserDeleteDataset,
@@ -296,7 +297,9 @@ export const apiClient = {
   runsCsvUrl: () =>
     staticDemoActive || isHostedWithoutBackend() ? browserRunsCsvUrl() : buildApiUrl("/api/runs.csv"),
   compareRuns: (body: CompareRequest) =>
-    apiRequest<CompareResponse>("/api/compare", { method: "POST", body }),
+    staticDemoActive || isHostedWithoutBackend()
+      ? browserCompareRuns(body)
+      : apiRequest<CompareResponse>("/api/compare", { method: "POST", body }),
   getAttackValidation: () => apiRequest<AttackValidationResponse>("/api/attack-validation"),
   getControllerComparison: () => apiRequest<ControllerComparisonResponse>("/api/controller-comparison"),
   getMethodology: () => apiRequest<MethodologyResponse>("/api/methodology"),
