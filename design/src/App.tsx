@@ -1909,8 +1909,16 @@ function formatMetric(v: unknown): string {
 
 function AttackValidation() {
   const av = useAttackValidation();
+  const [refreshState, setRefreshState] = useState<"idle" | "loading" | "done">("idle");
   const pts = av.data?.attack_validation ?? [];
   const detectedCount = pts.filter((p) => p.detected).length;
+
+  const handleRefresh = async () => {
+    setRefreshState("loading");
+    await av.refetch();
+    setRefreshState("done");
+    window.setTimeout(() => setRefreshState("idle"), 2000);
+  };
 
   return (
     <>
@@ -1919,8 +1927,8 @@ function AttackValidation() {
         <div className="wide-line">
           <b>POSITIVE CONTROL</b>
           <code>Deliberate memorization · MemorizerGen across noise levels</code>
-          <Button onClick={() => void av.refetch()} secondary>
-            Refresh
+          <Button onClick={() => void handleRefresh()} disabled={refreshState === "loading"} secondary>
+            {refreshState === "loading" ? "Refreshing…" : refreshState === "done" ? "Refreshed ✓" : "Refresh"}
           </Button>
         </div>
       </Notice>
