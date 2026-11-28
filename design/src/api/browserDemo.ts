@@ -346,10 +346,19 @@ export async function browserCreateExperiment(body: ExperimentCreateRequest): Pr
 
   for (let i = 0; i < count; i++) {
     const model = models[i % models.length];
-    const utility = Math.round((0.72 + ((i * 7) % 21) * 0.01) * 1000) / 1000;
-    const privacyRisk = Math.round((0.505 + ((i * 5) % 9) * 0.01) * 1000) / 1000;
-    const rareAuc = Math.round((0.51 + ((i * 3) % 10) * 0.01) * 1000) / 1000;
-    const validity = Math.round((0.96 + (i % 4) * 0.01) * 1000) / 1000;
+    const isPassingCandidate = i % 2 === 0 || i === 1;
+    const utility = isPassingCandidate
+      ? Math.round(Math.min(0.97, Math.max(body.tau_u + 0.03 + (i % 4) * 0.035, 0.78)) * 1000) / 1000
+      : Math.round(Math.max(0.55, body.tau_u - 0.04 - (i % 3) * 0.03) * 1000) / 1000;
+    const privacyRisk = isPassingCandidate
+      ? Math.round(Math.max(0.49, Math.min(body.tau_p - 0.02 - (i % 3) * 0.01, 0.54)) * 1000) / 1000
+      : Math.round(Math.min(0.68, body.tau_p + 0.03 + (i % 3) * 0.02) * 1000) / 1000;
+    const rareAuc = isPassingCandidate
+      ? Math.round(Math.max(0.49, Math.min(body.tau_r - 0.015 - (i % 3) * 0.01, 0.54)) * 1000) / 1000
+      : Math.round(Math.min(0.69, body.tau_r + 0.03 + (i % 4) * 0.015) * 1000) / 1000;
+    const validity = isPassingCandidate
+      ? Math.round(Math.min(1.0, Math.max(body.tau_v + 0.015 + (i % 3) * 0.01, 0.97)) * 1000) / 1000
+      : Math.round(Math.max(0.82, body.tau_v - 0.04) * 1000) / 1000;
     const feasible = utility >= body.tau_u && privacyRisk <= body.tau_p && rareAuc <= body.tau_r && validity >= body.tau_v;
     const cfgId = uid("cfg");
     const cfg: ConfigSummary = {
@@ -384,7 +393,7 @@ export async function browserCreateExperiment(body: ExperimentCreateRequest): Pr
     target: body.target ?? "None",
     experiment_type: body.experiment_type ?? "classification",
     strategy: body.strategy,
-    status: "done",
+    status: "running",
     tau_u: body.tau_u,
     tau_p: body.tau_p,
     tau_r: body.tau_r,
@@ -394,20 +403,20 @@ export async function browserCreateExperiment(body: ExperimentCreateRequest): Pr
     device: body.device,
     max_rows: body.max_rows,
     progress: {
-      step: "done",
-      step_index: 6,
+      step: "split_data",
+      step_index: 1,
       total_steps: 6,
-      completed_configs: count,
+      completed_configs: 0,
       total_configs: count,
-      eta_seconds: 0,
-      message: "Completed in browser preview mode",
+      eta_seconds: 8,
+      message: "Splitting dataset into nested evaluation partitions (browser preview)",
     },
     recommended_config_id: winner.id,
     final_config_id: finalDetail.id,
     error_message: null,
     created_at: now,
     started_at: now,
-    completed_at: now,
+    completed_at: null,
   };
 
   const ds = uploadedDatasets.get(body.dataset_id)?.summary;
@@ -553,7 +562,68 @@ export async function browserListExperiments(): Promise<ExperimentListResponse> 
 
 export async function browserGetExperiment(expId: string): Promise<ExperimentSummary> {
   const custom = customExperiments.get(expId);
-  if (custom) return custom;
+  if (custom) {
+    if (custom.status === "running" && custom.started_at) {
+      const elapsedSec = (Date.now() - Date.parse(custom.started_at)) / 1000;
+      const total = custom.budget;
+      if (elapsedSec >= 8) {
+        custom.status = "done";
+        custom.completed_at = new Date().toISOString();
+        custom.progress = {
+          step: "done",
+          step_index: 6,
+          total_steps: 6,
+          completed_configs: total,
+          total_configs: total,
+          eta_seconds: 0,
+          message: "Completed in browser preview mode",
+        };
+        const res = customResults.get(expId);
+        if (res) res.status = "done";
+      } else if (elapsedSec >= 6) {
+        custom.progress = {
+          step: "confirm_winner",
+          step_index: 5,
+          total_steps: 6,
+          completed_configs: total,
+          total_configs: total,
+          eta_seconds: 2,
+          message: "Confirming winner on untouched final partitions (browser preview)",
+        };
+      } else if (elapsedSec >= 4) {
+        custom.progress = {
+          step: "evaluate",
+          step_index: 4,
+          total_steps: 6,
+          completed_configs: Math.max(1, Math.floor(total * 0.75)),
+          total_configs: total,
+          eta_seconds: 4,
+          message: "Evaluating utility & fidelity (browser preview)",
+        };
+      } else if (elapsedSec >= 2) {
+        custom.progress = {
+          step: "privacy_attacks",
+          step_index: 3,
+          total_steps: 6,
+          completed_configs: Math.max(1, Math.floor(total * 0.5)),
+          total_configs: total,
+          eta_seconds: 6,
+          message: "Running membership inference checks (browser preview)",
+        };
+      } else {
+        custom.progress = {
+          step: "train_generators",
+          step_index: 2,
+          total_steps: 6,
+          completed_configs: Math.max(1, Math.floor(total * 0.25)),
+          total_configs: total,
+          eta_seconds: 7,
+          message: "Generating synthetic candidates (browser preview)",
+        };
+      }
+    }
+    return { ...custom, progress: { ...custom.progress } };
+  }
   const res = await fetch("/demo/experiment_detail.json");
   return (await res.json()) as ExperimentSummary;
 }
