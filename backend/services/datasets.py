@@ -84,9 +84,19 @@ async def upload_dataset(db: Session, file: UploadFile, name: str | None = None)
     if df.empty or len(df) < 2 or len(df.columns) < 2:
         raise HTTPException(status_code=400, detail="CSV must contain at least 2 rows and 2 columns.")
 
-    dataset_id = uuid.uuid4().hex[:12]
     file_hash = hashlib.sha256(raw_bytes).hexdigest()
     paths = get_paths()
+
+    existing = db.execute(
+        select(DatasetRecord).where(
+            DatasetRecord.file_hash == file_hash,
+            DatasetRecord.raw_deleted == False,  # noqa: E712
+        )
+    ).scalar_one_or_none()
+    if existing is not None and (paths.raw_dir / f"{existing.id}.csv").exists():
+        return _to_summary(existing)
+
+    dataset_id = uuid.uuid4().hex[:12]
     raw_path = paths.raw_dir / f"{dataset_id}.csv"
     raw_path.write_bytes(raw_bytes)
 

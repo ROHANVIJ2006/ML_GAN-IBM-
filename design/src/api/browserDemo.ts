@@ -153,6 +153,13 @@ function buildColumnProfile(name: string, colIdx: number, rows: string[][]): Col
 
 export async function browserUploadDataset(file: File, name?: string): Promise<DatasetSummary> {
   const text = await file.text();
+  const contentHash = `sha256_${hashSeed(`${file.name}:${file.size}:${text.slice(0, 4096)}:${text.length}`).toString(16)}`;
+  for (const existing of uploadedDatasets.values()) {
+    if (existing.summary.file_hash === contentHash && !deletedDatasetIds.has(existing.summary.id)) {
+      return existing.summary;
+    }
+  }
+
   const rawLines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
   if (rawLines.length < 2) {
     throw new Error("CSV must contain a header row and at least 1 data row.");
@@ -181,7 +188,7 @@ export async function browserUploadDataset(file: File, name?: string): Promise<D
     id,
     name: displayName,
     filename: file.name,
-    file_hash: uid("sha256"),
+    file_hash: contentHash,
     rows: totalRows,
     cols: headers.length,
     size_bytes: file.size,
