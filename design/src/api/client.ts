@@ -1,3 +1,19 @@
+import {
+  browserCancelExperiment,
+  browserCreateDpExperiment,
+  browserCreateExperiment,
+  browserDeleteDataset,
+  browserGetConfigDetail,
+  browserGetDatasetProfile,
+  browserGetExperiment,
+  browserGetExperimentReport,
+  browserGetExperimentResults,
+  browserListDatasets,
+  browserListExperiments,
+  browserPatchDatasetSchema,
+  browserSyntheticCsvUrl,
+  browserUploadDataset,
+} from "./browserDemo";
 import type {
   AttackValidationResponse,
   CompareRequest,
@@ -175,6 +191,10 @@ export const apiClient = {
 
   // Datasets
   uploadDataset: (file: File, name?: string) => {
+    if (staticDemoActive || isHostedWithoutBackend()) {
+      staticDemoActive = true;
+      return browserUploadDataset(file, name);
+    }
     const form = new FormData();
     form.append("file", file);
     if (name && name.trim()) form.append("name", name.trim());
@@ -185,42 +205,67 @@ export const apiClient = {
     });
   },
   listDatasets: (includeDeleted = false) =>
-    apiRequest<DatasetListResponse>(`/api/datasets?include_deleted=${includeDeleted}`),
+    staticDemoActive || isHostedWithoutBackend()
+      ? browserListDatasets(includeDeleted)
+      : apiRequest<DatasetListResponse>(`/api/datasets?include_deleted=${includeDeleted}`),
   getDatasetProfile: (datasetId: string) =>
-    apiRequest<DatasetProfileResponse>(`/api/datasets/${encodeURIComponent(datasetId)}/profile`),
+    staticDemoActive || isHostedWithoutBackend()
+      ? browserGetDatasetProfile(datasetId)
+      : apiRequest<DatasetProfileResponse>(`/api/datasets/${encodeURIComponent(datasetId)}/profile`),
   patchDatasetSchema: (datasetId: string, body: DatasetSchemaPatchRequest) =>
-    apiRequest<DatasetSchemaResponse>(`/api/datasets/${encodeURIComponent(datasetId)}/schema`, {
-      method: "PATCH",
-      body,
-    }),
+    staticDemoActive || isHostedWithoutBackend()
+      ? browserPatchDatasetSchema(datasetId, body)
+      : apiRequest<DatasetSchemaResponse>(`/api/datasets/${encodeURIComponent(datasetId)}/schema`, {
+          method: "PATCH",
+          body,
+        }),
   deleteDataset: (datasetId: string) =>
-    apiRequest<DatasetDeleteResponse>(`/api/datasets/${encodeURIComponent(datasetId)}`, {
-      method: "DELETE",
-    }),
+    staticDemoActive || isHostedWithoutBackend()
+      ? browserDeleteDataset(datasetId)
+      : apiRequest<DatasetDeleteResponse>(`/api/datasets/${encodeURIComponent(datasetId)}`, {
+          method: "DELETE",
+        }),
 
   // Experiments
   createExperiment: (body: ExperimentCreateRequest) =>
-    apiRequest<ExperimentSummary>("/api/experiments", { method: "POST", body }),
+    staticDemoActive || isHostedWithoutBackend()
+      ? browserCreateExperiment(body)
+      : apiRequest<ExperimentSummary>("/api/experiments", { method: "POST", body }),
   createDpExperiment: (body: import("./types").DPExperimentCreateRequest) =>
-    apiRequest<ExperimentSummary>("/api/dp-experiments", { method: "POST", body }),
-  listExperiments: () => apiRequest<ExperimentListResponse>("/api/experiments"),
+    staticDemoActive || isHostedWithoutBackend()
+      ? browserCreateDpExperiment(body)
+      : apiRequest<ExperimentSummary>("/api/dp-experiments", { method: "POST", body }),
+  listExperiments: () =>
+    staticDemoActive || isHostedWithoutBackend()
+      ? browserListExperiments()
+      : apiRequest<ExperimentListResponse>("/api/experiments"),
   getExperiment: (expId: string) =>
-    apiRequest<ExperimentSummary>(`/api/experiments/${encodeURIComponent(expId)}`),
+    staticDemoActive || isHostedWithoutBackend()
+      ? browserGetExperiment(expId)
+      : apiRequest<ExperimentSummary>(`/api/experiments/${encodeURIComponent(expId)}`),
   cancelExperiment: (expId: string) =>
-    apiRequest<ExperimentCancelResponse>(`/api/experiments/${encodeURIComponent(expId)}/cancel`, {
-      method: "POST",
-    }),
+    staticDemoActive || isHostedWithoutBackend()
+      ? Promise.resolve(browserCancelExperiment(expId))
+      : apiRequest<ExperimentCancelResponse>(`/api/experiments/${encodeURIComponent(expId)}/cancel`, {
+          method: "POST",
+        }),
   getExperimentResults: (expId: string) =>
-    apiRequest<ExperimentResultsResponse>(`/api/experiments/${encodeURIComponent(expId)}/results`),
+    staticDemoActive || isHostedWithoutBackend()
+      ? browserGetExperimentResults(expId)
+      : apiRequest<ExperimentResultsResponse>(`/api/experiments/${encodeURIComponent(expId)}/results`),
   getConfigDetail: (expId: string, configId: string) =>
-    apiRequest<ConfigDetailResponse>(
-      `/api/experiments/${encodeURIComponent(expId)}/configs/${encodeURIComponent(configId)}`,
-    ),
+    staticDemoActive || isHostedWithoutBackend()
+      ? browserGetConfigDetail(expId, configId)
+      : apiRequest<ConfigDetailResponse>(
+          `/api/experiments/${encodeURIComponent(expId)}/configs/${encodeURIComponent(configId)}`,
+        ),
   getExperimentReport: (expId: string) =>
-    apiRequest<ExperimentReportResponse>(`/api/experiments/${encodeURIComponent(expId)}/report.json`),
+    staticDemoActive || isHostedWithoutBackend()
+      ? browserGetExperimentReport(expId)
+      : apiRequest<ExperimentReportResponse>(`/api/experiments/${encodeURIComponent(expId)}/report.json`),
   syntheticCsvUrl: (expId: string) =>
     staticDemoActive || isHostedWithoutBackend()
-      ? "/demo/synthetic_sample.csv"
+      ? browserSyntheticCsvUrl(expId)
       : buildApiUrl(`/api/experiments/${encodeURIComponent(expId)}/synthetic.csv`),
   reportPdfUrl: (expId: string) => buildApiUrl(`/api/experiments/${encodeURIComponent(expId)}/report.pdf`),
 
