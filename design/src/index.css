@@ -803,6 +803,13 @@ a:focus-visible {
   border: 1px solid #e2e6ef;
   border-radius: 12px;
   background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.metric-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
 .metric-card {
@@ -2488,6 +2495,7 @@ mark {
 
 .dark .sidebar,
 .dark .topbar,
+.dark .metric-card,
 .dark .panel,
 .dark .paper,
 .dark .detail-drawer,
@@ -2498,6 +2506,38 @@ mark {
   border-color: #30394b;
   background: #182132;
   color: #edf0f7;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+.dark .metric-card:hover {
+  border-color: #46546e;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+}
+
+.dark .metric-card p,
+.dark .metric-card span,
+.dark .page-heading p,
+.dark .experiment-info small,
+.dark .content-panel p,
+.dark .data-table th,
+.dark .muted {
+  color: #9aa5b8 !important;
+}
+
+.dark .metric-card .positive,
+.dark .green {
+  color: #4ade80 !important;
+}
+
+.dark .red {
+  color: #fb7185 !important;
+}
+
+.dark .purple,
+.dark .experiment-id,
+.dark .panel-heading a,
+.dark .text-link {
+  color: #9392ff !important;
 }
 
 .dark .topbar {
@@ -2507,8 +2547,15 @@ mark {
 .dark .workspace-switcher,
 .dark .threat-strip span:last-child,
 .dark .partition-flow > div,
-.dark .disabled-field span {
+.dark .disabled-field span,
+.dark .upload-dropzone,
+.dark .file-row,
+.dark .selection-chip,
+.dark .code-block,
+.dark pre {
+  border-color: #30394b;
   background: #222c3e;
+  color: #edf0f7;
 }
 
 .dark .nav-item,
@@ -2523,7 +2570,8 @@ mark {
 .dark .topbar-action:hover,
 .dark .topbar-action.active,
 .dark .theme-menu > button:hover,
-.dark .theme-menu > button.selected {
+.dark .theme-menu > button.selected,
+.dark .nav-item:hover {
   border-color: #30394b;
   background: #222c3e;
   color: #edf0f7;
@@ -2537,7 +2585,9 @@ mark {
 .dark .settings-panel > header,
 .dark .settings-section,
 .dark .settings-panel > footer,
-.dark .setting-row + .setting-row {
+.dark .setting-row + .setting-row,
+.dark .panel-heading,
+.dark .experiment-row {
   border-color: #30394b;
 }
 
@@ -2553,18 +2603,50 @@ mark {
 .dark .bar-group.emphasis,
 .dark .selected-row {
   background: #353465;
-  color: #b6b5ff;
+  color: #c7c6ff;
 }
 
 .dark .page-heading h1,
 .dark .metric-card strong,
+.dark .panel-heading h2,
+.dark .workflow-panel > h2,
+.dark .experiment-row,
+.dark .experiment-info > strong,
 .dark .content-panel h2,
 .dark .content-panel h3,
 .dark .file-row span,
 .dark .field-label select,
 .dark .field-label input,
-.dark .paper h1 {
+.dark .data-table td,
+.dark .paper h1,
+.dark .paper h2,
+.dark .paper h3 {
   color: #edf0f7;
+}
+
+.dark .status-done,
+.dark .notice-green {
+  background: rgba(22, 116, 91, 0.25);
+  color: #5eead4;
+}
+
+.dark .status-running,
+.dark .notice {
+  background: rgba(85, 83, 216, 0.25);
+  color: #c7c6ff;
+}
+
+.dark .status-failed,
+.dark .status-error,
+.dark .notice-red {
+  background: rgba(180, 60, 80, 0.25);
+  color: #fda4af;
+}
+
+.dark .notice-yellow,
+.dark mark {
+  background: rgba(180, 120, 20, 0.25);
+  color: #fde68a;
 }
 
 .dark .data-table th,
@@ -2581,7 +2663,8 @@ mark {
 .dark .field-label select,
 .dark .field-label input,
 .dark .filter-bar input,
-.dark .filter-bar select {
+.dark .filter-bar select,
+.dark .pagination button {
   border-color: #30394b;
   background: #222c3e;
   color: #edf0f7;
