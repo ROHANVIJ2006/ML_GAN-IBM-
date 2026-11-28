@@ -332,7 +332,12 @@ function buildConfigDetail(
       rare: { n_members: 25, n_nonmembers: 25, auc: rareAuc, ci: [rareAuc - 0.05, rareAuc + 0.05] },
     },
     rare_auc: rareAuc,
-    validity: { validity_rate: cfg.validity, schema_ok: 1, range_ok: cfg.validity },
+    validity: {
+      validity: cfg.validity,
+      invalid_row_rate: Math.round((1 - cfg.validity) * 1000) / 1000,
+      missing_rate: 0,
+      duplicate_rate: 0,
+    },
     near_dup_rate: cfg.near_dup_rate,
   };
 }
