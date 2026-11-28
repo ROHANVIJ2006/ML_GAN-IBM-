@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><title>PrivSynth</title><script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<body style="font-family:sans-serif;max-width:900px;margin:2rem auto"><h2>PrivSynth – privacy vs utility</h2>
+<input type=file id=f> target: <input id=t value=subscribed> min utility <input id=u value=0.9 size=3> max MIA AUC <input id=r value=0.55 size=3>
+<button onclick=go()>Run</button> <span id=s></span><div id=p style="height:420px"></div><pre id=o></pre>
+<script>
+async function go(){const d=new FormData();d.append('file',f.files[0]);d.append('target',t.value);d.append('min_utility',u.value);d.append('max_risk',r.value);
+const {id}=await (await fetch('/api/run',{method:'POST',body:d})).json();s.textContent='running...';
+const iv=setInterval(async()=>{const j=await (await fetch('/api/results/'+id)).json();if(j.status=='running')return;clearInterval(iv);s.textContent=j.status;if(j.error){o.textContent=j.error;return}
+const R=j.results;Plotly.newPlot('p',[{x:R.map(a=>a.privacy_risk),y:R.map(a=>a.utility.utility),text:R.map(a=>a.model+' '+JSON.stringify(a.params)),mode:'markers',marker:{size:12,color:R.map(a=>a.feasible?'green':'red')}}],
+{xaxis:{title:'Worst-case MIA AUC (lower=safer)'},yaxis:{title:'Utility (TSTR/TRTR AUC)'}});
+o.textContent='Recommended: '+(j.recommended?j.recommended.model+' '+JSON.stringify(j.recommended.params):'none feasible')},4000)}
+</script>

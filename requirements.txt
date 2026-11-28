@@ -1,0 +1,19 @@
+numpy
+pandas
+scipy
+scikit-learn
+torch
+ctgan
+fastapi
+uvicorn
+python-multipart
+optuna
+sqlalchemy
+httpx
+pytest
+# Phase 2
+reportlab
+python-jose[cryptography]
+passlib[bcrypt]
+mlflow
+

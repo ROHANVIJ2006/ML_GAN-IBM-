@@ -1,0 +1,210 @@
+{
+ "attack_validation": [
+  {
+   "noise": 0.01,
+   "auc": 0.7933506944444444,
+   "ci": [
+    0.74386323153317,
+    0.8297876875699979
+   ],
+   "null95": 0.5472808159722222,
+   "detected": true
+  },
+  {
+   "noise": 0.1,
+   "auc": 0.6565625,
+   "ci": [
+    0.6139258333742549,
+    0.7067224489276791
+   ],
+   "null95": 0.5553255208333332,
+   "detected": true
+  },
+  {
+   "noise": 0.3,
+   "auc": 0.5852430555555554,
+   "ci": [
+    0.5348028453390721,
+    0.6361066628088778
+   ],
+   "null95": 0.5548111979166667,
+   "detected": false
+  },
+  {
+   "noise": 1.0,
+   "auc": 0.5044618055555556,
+   "ci": [
+    0.43879303896673355,
+    0.5598396122815683
+   ],
+   "null95": 0.5488849826388889,
+   "detected": false
+  },
+  {
+   "noise": 3.0,
+   "auc": 0.4416493055555556,
+   "ci": [
+    0.39503735644640725,
+    0.48909375615194284
+   ],
+   "null95": 0.5544856770833333,
+   "detected": false
+  }
+ ],
+ "validity_diag": {
+  "10": {
+   "range_age": 0.03833333333333333,
+   "nonint_age": 1.0,
+   "range_balance": 0.16666666666666666,
+   "nonint_balance": 1.0,
+   "unseen_cat_job": 0.0,
+   "unseen_cat_education": 0.0,
+   "unseen_cat_subscribed": 0.0,
+   "missing_rate": 0.0,
+   "duplicate_rate": 0.0,
+   "exact_copy_of_real_rate": 0.0,
+   "invalid_row_rate": 0.20333333333333334,
+   "validity": 0.7966666666666666
+  },
+  "60": {
+   "range_age": 0.06,
+   "nonint_age": 1.0,
+   "range_balance": 0.14,
+   "nonint_balance": 1.0,
+   "unseen_cat_job": 0.0,
+   "unseen_cat_education": 0.0,
+   "unseen_cat_subscribed": 0.0,
+   "missing_rate": 0.0,
+   "duplicate_rate": 0.0,
+   "exact_copy_of_real_rate": 0.0,
+   "invalid_row_rate": 0.19166666666666668,
+   "validity": 0.8083333333333333
+  }
+ },
+ "controller": {
+  "summary": {
+   "adaptive": {
+    "found_rate": 0.5,
+    "final_feasible_rate": 0.0,
+    "mean_final_utility_when_feasible": null,
+    "n_seeds": 2
+   },
+   "tpe_penalty": {
+    "found_rate": 0.5,
+    "final_feasible_rate": 0.0,
+    "mean_final_utility_when_feasible": null,
+    "n_seeds": 2
+   },
+   "random": {
+    "found_rate": 0.0,
+    "final_feasible_rate": 0.0,
+    "mean_final_utility_when_feasible": null,
+    "n_seeds": 2
+   },
+   "fixed": {
+    "found_rate": 1.0,
+    "final_feasible_rate": 0.5,
+    "mean_final_utility_when_feasible": 0.9577256923911879,
+    "n_seeds": 2
+   }
+  },
+  "rows": [
+   {
+    "method": "fixed",
+    "seed": 0,
+    "found_feasible": true,
+    "ctrl_utility": 0.9170869309677635,
+    "final_feasible": true,
+    "final_utility": 0.9577256923911879,
+    "final_risk": 0.51015625,
+    "final_shadow_auc": 0.5298958333333332,
+    "final_rare_auc": 0.3738977072310406,
+    "final_validity": 0.8116666666666666
+   },
+   {
+    "method": "random",
+    "seed": 0,
+    "found_feasible": false,
+    "ctrl_utility": null,
+    "final_feasible": false,
+    "final_utility": null,
+    "final_risk": null,
+    "final_shadow_auc": null,
+    "final_rare_auc": null,
+    "final_validity": null
+   },
+   {
+    "method": "tpe_penalty",
+    "seed": 0,
+    "found_feasible": false,
+    "ctrl_utility": null,
+    "final_feasible": false,
+    "final_utility": null,
+    "final_risk": null,
+    "final_shadow_auc": null,
+    "final_rare_auc": null,
+    "final_validity": null
+   },
+   {
+    "method": "adaptive",
+    "seed": 0,
+    "found_feasible": false,
+    "ctrl_utility": null,
+    "final_feasible": false,
+    "final_utility": null,
+    "final_risk": null,
+    "final_shadow_auc": null,
+    "final_rare_auc": null,
+    "final_validity": null
+   },
+   {
+    "method": "fixed",
+    "seed": 1,
+    "found_feasible": true,
+    "ctrl_utility": 0.9967827113728038,
+    "final_feasible": false,
+    "final_utility": 0.9288168453028216,
+    "final_risk": 0.5415277777777778,
+    "final_shadow_auc": 0.5293142361111112,
+    "final_rare_auc": 0.6579861111111112,
+    "final_validity": 0.8266666666666667
+   },
+   {
+    "method": "random",
+    "seed": 1,
+    "found_feasible": false,
+    "ctrl_utility": null,
+    "final_feasible": false,
+    "final_utility": null,
+    "final_risk": null,
+    "final_shadow_auc": null,
+    "final_rare_auc": null,
+    "final_validity": null
+   },
+   {
+    "method": "tpe_penalty",
+    "seed": 1,
+    "found_feasible": true,
+    "ctrl_utility": 0.9949300817217481,
+    "final_feasible": false,
+    "final_utility": 0.9872811527033534,
+    "final_risk": 0.4889583333333333,
+    "final_shadow_auc": 0.49743923611111107,
+    "final_rare_auc": 0.6041666666666667,
+    "final_validity": 0.8466666666666667
+   },
+   {
+    "method": "adaptive",
+    "seed": 1,
+    "found_feasible": true,
+    "ctrl_utility": 0.9949300817217481,
+    "final_feasible": false,
+    "final_utility": 0.9872811527033534,
+    "final_risk": 0.4889583333333333,
+    "final_shadow_auc": 0.49743923611111107,
+    "final_rare_auc": 0.6041666666666667,
+    "final_validity": 0.8466666666666667
+   }
+  ]
+ }
+}

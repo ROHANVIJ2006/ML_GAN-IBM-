@@ -1,0 +1,127 @@
+{
+  "_example_note": "EXAMPLE DATA - generated from a tiny real run on demo_bank for API docs and MOCK_MODE=1",
+  "summary": {
+    "adaptive": {
+      "found_rate": 0.5,
+      "final_feasible_rate": 0.0,
+      "mean_final_utility_when_feasible": null,
+      "n_seeds": 2
+    },
+    "tpe_penalty": {
+      "found_rate": 0.5,
+      "final_feasible_rate": 0.0,
+      "mean_final_utility_when_feasible": null,
+      "n_seeds": 2
+    },
+    "random": {
+      "found_rate": 0.0,
+      "final_feasible_rate": 0.0,
+      "mean_final_utility_when_feasible": null,
+      "n_seeds": 2
+    },
+    "fixed": {
+      "found_rate": 1.0,
+      "final_feasible_rate": 0.5,
+      "mean_final_utility_when_feasible": 0.9577256923911879,
+      "n_seeds": 2
+    }
+  },
+  "rows": [
+    {
+      "method": "fixed",
+      "seed": 0,
+      "found_feasible": true,
+      "ctrl_utility": 0.9170869309677635,
+      "final_feasible": true,
+      "final_utility": 0.9577256923911879,
+      "final_risk": 0.51015625,
+      "final_shadow_auc": 0.5298958333333332,
+      "final_rare_auc": 0.3738977072310406,
+      "final_validity": 0.8116666666666666
+    },
+    {
+      "method": "random",
+      "seed": 0,
+      "found_feasible": false,
+      "ctrl_utility": null,
+      "final_feasible": false,
+      "final_utility": null,
+      "final_risk": null,
+      "final_shadow_auc": null,
+      "final_rare_auc": null,
+      "final_validity": null
+    },
+    {
+      "method": "tpe_penalty",
+      "seed": 0,
+      "found_feasible": false,
+      "ctrl_utility": null,
+      "final_feasible": false,
+      "final_utility": null,
+      "final_risk": null,
+      "final_shadow_auc": null,
+      "final_rare_auc": null,
+      "final_validity": null
+    },
+    {
+      "method": "adaptive",
+      "seed": 0,
+      "found_feasible": false,
+      "ctrl_utility": null,
+      "final_feasible": false,
+      "final_utility": null,
+      "final_risk": null,
+      "final_shadow_auc": null,
+      "final_rare_auc": null,
+      "final_validity": null
+    },
+    {
+      "method": "fixed",
+      "seed": 1,
+      "found_feasible": true,
+      "ctrl_utility": 0.9967827113728038,
+      "final_feasible": false,
+      "final_utility": 0.9288168453028216,
+      "final_risk": 0.5415277777777778,
+      "final_shadow_auc": 0.5293142361111112,
+      "final_rare_auc": 0.6579861111111112,
+      "final_validity": 0.8266666666666667
+    },
+    {
+      "method": "random",
+      "seed": 1,
+      "found_feasible": false,
+      "ctrl_utility": null,
+      "final_feasible": false,
+      "final_utility": null,
+      "final_risk": null,
+      "final_shadow_auc": null,
+      "final_rare_auc": null,
+      "final_validity": null
+    },
+    {
+      "method": "tpe_penalty",
+      "seed": 1,
+      "found_feasible": true,
+      "ctrl_utility": 0.9949300817217481,
+      "final_feasible": false,
+      "final_utility": 0.9872811527033534,
+      "final_risk": 0.4889583333333333,
+      "final_shadow_auc": 0.49743923611111107,
+      "final_rare_auc": 0.6041666666666667,
+      "final_validity": 0.8466666666666667
+    },
+    {
+      "method": "adaptive",
+      "seed": 1,
+      "found_feasible": true,
+      "ctrl_utility": 0.9949300817217481,
+      "final_feasible": false,
+      "final_utility": 0.9872811527033534,
+      "final_risk": 0.4889583333333333,
+      "final_shadow_auc": 0.49743923611111107,
+      "final_rare_auc": 0.6041666666666667,
+      "final_validity": 0.8466666666666667
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+"""PrivSynth FastAPI backend package."""

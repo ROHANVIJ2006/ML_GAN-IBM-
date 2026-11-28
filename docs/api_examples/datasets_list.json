@@ -1,0 +1,18 @@
+{
+  "_example_note": "EXAMPLE DATA - generated from a tiny real run on demo_bank for API docs and MOCK_MODE=1",
+  "items": [
+    {
+      "id": "ef0f168ce1b0",
+      "name": "demo_bank",
+      "filename": "demo_bank.csv",
+      "file_hash": "8830675a5c89420ec3a73a68d72e2a5064b4fc5bb5c8403d39fe666128454fca",
+      "rows": 600,
+      "cols": 5,
+      "size_bytes": 17718,
+      "target": null,
+      "raw_deleted": false,
+      "created_at": "2026-11-28T10:30:29.153980"
+    }
+  ],
+  "total": 1
+}

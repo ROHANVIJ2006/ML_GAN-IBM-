@@ -1,0 +1,23 @@
+# Python / Virtualenv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+mlruns/
+
+# Node / Frontend build
+design/node_modules/
+design/dist/
+*.tsbuildinfo
+
+# Runtime data, uploaded CSVs, SQLite DBs, and logs
+data/
+results/runs.csv
+*.db
+*.sqlite
+*.sqlite3
+audit_logs/
+.env
+.env.local
+.DS_Store
+Thumbs.db
